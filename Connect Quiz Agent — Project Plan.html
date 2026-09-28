@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Connect Quiz Agent — Project Plan</title>
+<style>
+  :root {
+    --bg: #fbfaf8;
+    --surface: #ffffff;
+    --text: #1c1b1a;
+    --text-muted: #5b5854;
+    --border: #e4e0da;
+    --accent: #3a5a9c;
+    --accent-soft: #eef1f8;
+    --code-bg: #f2efe9;
+    --purple: #6b4f9e;
+    --purple-soft: #f1ecf8;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17161a;
+      --surface: #201f24;
+      --text: #ecebe9;
+      --text-muted: #a7a4a0;
+      --border: #35333a;
+      --accent: #8fa8e0;
+      --accent-soft: #23283a;
+      --code-bg: #232228;
+      --purple: #b6a0e0;
+      --purple-soft: #2a2432;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17161a;
+    --surface: #201f24;
+    --text: #ecebe9;
+    --text-muted: #a7a4a0;
+    --border: #35333a;
+    --accent: #8fa8e0;
+    --accent-soft: #23283a;
+    --code-bg: #232228;
+    --purple: #b6a0e0;
+    --purple-soft: #2a2432;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    margin: 0;
+    padding: 2.5rem 1.25rem 5rem;
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  header.title-block {
+    border-bottom: 2px solid var(--text);
+    padding-bottom: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+  header.title-block .kicker {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-size: 2rem;
+    margin: 0 0 0.4rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    margin: 0;
+  }
+  h2 {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 1.3rem;
+    margin: 2.75rem 0 0.9rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  h2 .num {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  h3 {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    margin: 1.6rem 0 0.6rem;
+    color: var(--accent);
+  }
+  p { margin: 0 0 1rem; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+  li { margin-bottom: 0.35rem; }
+  code {
+    font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--code-bg);
+    padding: 0.12em 0.4em;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  pre code { background: none; padding: 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.3rem;
+    margin: 1rem 0;
+  }
+  .card.accent { background: var(--accent-soft); border-color: transparent; }
+  .card.purple { background: var(--purple-soft); border-color: transparent; }
+  .tag {
+    display: inline-block;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 0.15rem 0.55rem;
+    border-radius: 5px;
+    margin-bottom: 0.5rem;
+  }
+  .tag.purple { background: var(--purple); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.88rem;
+    margin: 1rem 0 1.5rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+  .status-open { color: var(--purple); font-weight: 600; }
+  .overflow-wrap { overflow-x: auto; }
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-family: "Inter", system-ui, sans-serif;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="title-block">
+    <div class="kicker">Educational Project · Working Plan</div>
+    <h1>Connect Quiz Agent</h1>
+    <p class="subtitle">A Playwright + Claude API agent that reads and answers multiple-choice quiz questions on McGraw Hill Connect</p>
+  </header>
+
+  <h2><span class="num">1</span> Purpose</h2>
+  <p>
+    This is an educational browser-automation project, assigned and approved by an instructor. The goal is to build an agent
+    that authenticates into McGraw Hill Connect, reads a series of quiz questions displayed in the browser, determines the
+    correct answer using the Claude API, and submits that answer automatically — while safely detecting and flagging
+    question types it isn't built to handle.
+  </p>
+  <div class="card accent">
+    <strong>Scope for v1:</strong> multiple choice and multiple selection questions only. Written response and
+    drag-and-drop questions are detected and surfaced to the user rather than attempted.
+  </div>
+
+  <h2><span class="num">2</span> Design Recipe</h2>
+
+  <h3>2.1 Problem Restatement</h3>
+  <p>
+    Given an authenticated browser session on a Connect quiz page, repeatedly: identify the current question's type,
+    extract its text and options (if applicable), obtain an answer from an LLM, submit that answer through the page's
+    UI, and advance — until the quiz ends or an unsupported question type is encountered.
+  </p>
+
+  <h3>2.2 Data Definitions</h3>
+  <div class="overflow-wrap">
+  <pre><code>type QuestionType = "multiple_choice" | "multiple_selection" | "written_response" | "drag_and_drop" | "unknown";
+
+interface QuizOption {
+  text: string;
+  locatorSelector: string;   // how to click this specific option
+}
+
+interface QuizQuestion {
+  type: QuestionType;
+  questionText: string;
+  options: QuizOption[];     // empty for non-choice types
+}
+
+interface ClaudeAnswer {
+  selectedOptionText: string[];  // one entry for MC, 1+ for multi-select
+  confidence: "high" | "medium" | "low";
+}</code></pre>
+  </div>
+
+  <h3>2.3 Function Signatures &amp; Purpose Statements</h3>
+  <table>
+    <tr><th>Function</th><th>Purpose</th></tr>
+    <tr><td><code>captureLoginSession()</code></td><td>Opens a headed browser, waits for manual login, saves storage state to <code>auth.json</code>.</td></tr>
+    <tr><td><code>launchAuthenticatedBrowser()</code></td><td>Launches a browser context pre-loaded with <code>auth.json</code>, navigates to the quiz.</td></tr>
+    <tr><td><code>detectQuestionType(page)</code></td><td>Inspects the DOM to classify the current question as MC, multi-select, or unsupported.</td></tr>
+    <tr><td><code>extractQuestion(page)</code></td><td>Reads question text and option text/selectors into a <code>QuizQuestion</code>.</td></tr>
+    <tr><td><code>askClaude(question)</code></td><td>Sends the question to the Claude API, requests strict JSON, returns a <code>ClaudeAnswer</code>.</td></tr>
+    <tr><td><code>submitAnswer(page, answer)</code></td><td>Clicks the matching option(s), then the high-confidence button.</td></tr>
+    <tr><td><code>advanceOrNotify(page)</code></td><td>Clicks "next question" if present; if an unsupported type is detected, logs and pauses for manual input.</td></tr>
+    <tr><td><code>runQuizLoop(page)</code></td><td>Repeats detect → extract → ask → submit → advance until the quiz ends.</td></tr>
+  </table>
+
+  <h3>2.4 Examples / Test Cases</h3>
+  <ul>
+    <li>MC question with 4 options → agent selects 1 option, clicks high confidence, next-button appears.</li>
+    <li>Multi-select question with checkboxes → agent selects 2+ matching options before clicking confidence.</li>
+    <li>Written-response question → no <code>.form-check.mb-3</code> elements found → agent logs a warning and pauses.</li>
+    <li>Drag-and-drop question → draggable elements detected instead of form-check divs → agent logs and pauses.</li>
+    <li>Session expired mid-run → page redirects to login → agent detects missing quiz elements and fails loudly rather than scraping garbage.</li>
+  </ul>
+
+  <h3>2.5 Architecture (the loop)</h3>
+  <p>
+    Capture login once → launch authenticated browser → extract question → ask Claude → click answer + confidence →
+    advance to next question → repeat until quiz completion or unsupported type is hit.
+  </p>
+
+  <h2><span class="num">3</span> Known DOM Structure (Connect)</h2>
+  <table>
+    <tr><th>Element</th><th>Selector</th></tr>
+    <tr><td>Answer option container</td><td><code>.form-check.mb-3</code></td></tr>
+    <tr><td>Option label/text</td><td><code>.form-check-label</code></td></tr>
+    <tr><td>Confidence buttons container</td><td><code>.confidence-buttons-container</code></td></tr>
+    <tr><td>High-confidence button</td><td><code>[data-automation-id="confidence-buttons--high_confidence"]</code></td></tr>
+    <tr><td>Next question button</td><td><code>.btn.btn-primary.next-button</code></td></tr>
+  </table>
+  <p>Multiple choice renders options as radio-style buttons; multiple selection renders them as checkboxes — visually distinct in the DOM, which the type-detector can key off of.</p>
+
+  <h2><span class="num">4</span> Suggested Tech Stack</h2>
+  <table>
+    <tr><th>Layer</th><th>Choice</th><th>Why</th></tr>
+    <tr><td>Automation</td><td>Playwright (Node.js / TypeScript)</td><td>Robust locators, auto-waiting, built-in storage-state auth support</td></tr>
+    <tr><td>Answer generation</td><td>Claude API (Sonnet, or Haiku for cost savings)</td><td>Structured JSON output, strong performance on quiz-style reasoning</td></tr>
+    <tr><td>Secrets</td><td><code>.env</code> + <code>dotenv</code></td><td>Keeps API key and config out of source control</td></tr>
+    <tr><td>Session persistence</td><td>Playwright <code>storageState</code> (<code>auth.json</code>)</td><td>Avoids re-automating login every run</td></tr>
+    <tr><td>Logging</td><td>Console output / optional JSON log file</td><td>Question → answer → outcome trail for review</td></tr>
+  </table>
+
+  <div class="card purple">
+    <span class="tag purple">Cost estimate</span><br>
+    Sonnet-tier pricing is roughly $2–3 per million input tokens and $10–15 per million output tokens. A single
+    question (text + options + short JSON reply) is ~200–400 tokens, so a 50-question quiz run costs a few cents to
+    under a dollar. Haiku is cheaper still if quality holds up for straightforward multiple choice.
+  </div>
+
+  <h2><span class="num">5</span> Open Questions</h2>
+  <ul>
+    <li class="status-open">Confirm whether the multi-select flow requires selecting all correct checkboxes before confidence, or submits incrementally.</li>
+    <li class="status-open">Confirm Connect's session/idle timeout behavior empirically once the login-capture script exists.</li>
+    <li class="status-open">Decide notification mechanism for unsupported question types (console pause vs. desktop notification).</li>
+  </ul>
+
+  <footer>Connect Quiz Agent — Project Plan · Draft</footer>
+</div>
+</body>
+</html>

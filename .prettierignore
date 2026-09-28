@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+.auth
+artifacts
+*.html
+*.md
+package-lock.json

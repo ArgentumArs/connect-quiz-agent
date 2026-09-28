@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <main class="main__probe">
+      <div class="probe-container">
+        <div class="multiple-choice-component">
+          <div class="prompt" id="testing_group_question-single">
+            <p>Which <em>one</em> is the example?</p>
+          </div>
+          <div class="responses-container">
+            <fieldset class="multiple-choice-fieldset">
+              <legend class="_visuallyHidden" aria-labelledby="testing_group_question-single">
+                Multiple choice question.
+              </legend>
+              <div class="choice-row">
+                <div class="printable-option -radio _clickable choice without-crossout">
+                  <label class="form-check-label">
+                    <input class="form-check-input" type="radio" name="question-single" style="opacity: 0" />
+                    <span class="choice-container"><span class="choiceText">Alpha</span></span>
+                  </label>
+                </div>
+              </div>
+              <div class="choice-row">
+                <div class="printable-option -radio _clickable choice without-crossout">
+                  <label class="form-check-label">
+                    <input class="form-check-input" type="radio" name="question-single" />
+                    <span class="choice-container"><span class="choiceText">Beta</span></span>
+                  </label>
+                </div>
+              </div>
+              <div class="choice-row">
+                <div class="printable-option -radio _clickable choice without-crossout">
+                  <label class="form-check-label">
+                    <input class="form-check-input" type="radio" name="question-single" disabled />
+                    <span class="choice-container"><span class="choiceText">Gamma</span></span>
+                  </label>
+                </div>
+              </div>
+              <div class="confidence-buttons-container">
+                <button data-automation-id="confidence-buttons--high_confidence" disabled>High</button>
+                <button data-automation-id="confidence-buttons--medium_confidence" disabled>Medium</button>
+                <button data-automation-id="confidence-buttons--low_confidence" disabled>Low</button>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+      <awd-navigation-bar class="main-container__navigation-bar">
+        <div class="confidence-buttons-container">
+          <button data-automation-id="confidence-buttons--high_confidence" disabled>High</button>
+          <button data-automation-id="confidence-buttons--medium_confidence" disabled>Medium</button>
+          <button data-automation-id="confidence-buttons--low_confidence" disabled>Low</button>
+        </div>
+      </awd-navigation-bar>
+    </main>
+  </body>
+</html>

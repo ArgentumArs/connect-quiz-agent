@@ -1,0 +1,38 @@
+{
+  "name": "connect-quiz-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Instructor-authorized SmartBook quiz inspection and assistance agent.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:adapter": "vitest run tests/browser",
+    "test:watch": "vitest",
+    "start": "tsx src/cli.ts",
+    "inspect": "tsx src/cli.ts inspect"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.4",
+    "playwright": "^1.63.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.3",
+    "@vitest/coverage-v8": "^5.0.2",
+    "eslint": "^10.11.0",
+    "prettier": "^3.9.9",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.71.0",
+    "vitest": "^5.0.2"
+  }
+}
