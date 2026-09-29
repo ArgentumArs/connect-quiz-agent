@@ -247,19 +247,19 @@ Validate the offline adapter against the authorized live environment without sel
 
 ### Tasks
 
-- [ ] Implement a headed manual-login command.
-- [ ] Save Playwright storage state to the configured local path.
-- [ ] Warn that storage state may contain active session credentials.
-- [ ] Verify storage-state and secret files are ignored by version control.
-- [ ] Implement authenticated browser launch.
-- [ ] Detect expired or invalid storage state.
-- [ ] Navigate only to the configured authorized quiz URL.
-- [ ] Implement `inspect` mode.
-- [ ] Print a redacted page-state summary.
-- [ ] Print extracted question type and option IDs/text when content logging is allowed.
-- [ ] Compare live observations with fixture expectations.
-- [ ] Update selectors and fixtures for legitimate differences.
-- [ ] Add bounded timeouts for navigation, page readiness, and extraction.
+- [x] Implement a headed manual-login command.
+- [x] Save Playwright storage state to the configured local path.
+- [x] Warn that storage state may contain active session credentials.
+- [x] Verify storage-state and secret files are ignored by version control.
+- [x] Implement authenticated browser launch.
+- [x] Detect expired or invalid storage state.
+- [x] Navigate only to the captured authorized quiz origin.
+- [x] Implement read-only `inspect` mode.
+- [x] Print a redacted page-state summary.
+- [x] Print extracted question type and option IDs/text only when content logging is allowed.
+- [x] Compare repeated live observations with fixture expectations.
+- [x] Confirm no selector or fixture changes were required by the first live validation.
+- [x] Add bounded timeouts for navigation, page readiness, and extraction.
 
 ### Deliverables
 
@@ -280,16 +280,16 @@ Make failures understandable while limiting sensitive-data retention.
 
 ### Tasks
 
-- [ ] Implement structured operational events.
-- [ ] Create a unique run ID for each execution.
-- [ ] Implement a run-local question ledger keyed by fingerprint.
-- [ ] Record inspection, decision, selection, submission, transition, pause, and failure events.
-- [ ] Never record cookies, API keys, authorization headers, or raw storage state.
-- [ ] Make question-text logging opt-in.
-- [ ] Add redaction utilities for known personal identifiers.
-- [ ] Add optional screenshot and Playwright-trace capture for failures.
-- [ ] Apply retention and naming rules to diagnostic artifacts.
-- [ ] Add an end-of-run summary with counts and final status.
+- [x] Implement structured operational events.
+- [x] Create a unique run ID for each execution.
+- [x] Implement a run-local question ledger keyed by fingerprint.
+- [x] Record inspection, decision, selection, submission, transition, pause, and failure events.
+- [x] Never record cookies, API keys, authorization headers, or raw storage state.
+- [x] Make question-text logging opt-in.
+- [x] Add redaction utilities for known personal identifiers.
+- [x] Add optional screenshot and Playwright-trace capture for failures.
+- [x] Apply retention and naming rules to diagnostic artifacts.
+- [x] Add an end-of-run summary with counts and final status.
 
 ### Deliverables
 

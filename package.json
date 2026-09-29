@@ -17,7 +17,9 @@
     "test:adapter": "vitest run tests/browser",
     "test:watch": "vitest",
     "start": "tsx src/cli.ts",
-    "inspect": "tsx src/cli.ts inspect"
+    "auth": "tsx src/cli.ts auth",
+    "inspect": "tsx src/cli.ts inspect",
+    "config:check": "tsx src/cli.ts config-check"
   },
   "dependencies": {
     "dotenv": "^18.0.4",

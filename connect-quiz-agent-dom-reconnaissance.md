@@ -102,3 +102,11 @@ export const selectors = {
 Initial fixtures: `multiple-select-unanswered.html`, `multiple-select-scoring-correct.html`, `single-choice-unanswered.html`, `single-choice-scoring-incorrect.html`, and `session-expired-modal.html`. Later add completion, unsupported types, rich media, and dialog variants. Preserve relevant hierarchy and state; remove secrets and personal/course identifiers.
 
 Core Phase 0 is complete. Implementation may proceed in `inspect` mode with fail-closed handling for deferred states. Submission remains disabled until fixture tests and live read-only inspection confirm this contract.
+
+## Phase 4 live validation — September 29, 2026
+
+Two independent authenticated read-only inspections successfully classified the same live unanswered question as `single_choice` with four options and no detected rich media. Question content remained redacted, and no answer, confidence, or navigation control was clicked.
+
+The two runs produced the same content fingerprint and different render fingerprints. This confirms live option shuffling and validates the dual-fingerprint design: content identity survives reordering while a changed live arrangement invalidates a stale action snapshot.
+
+The observed live DOM required no selector-contract changes.
