@@ -310,20 +310,20 @@ Integrate model calls behind a stable interface and select a model policy using 
 
 ### Tasks
 
-- [ ] Implement `MockAnswerProvider` for deterministic tests.
-- [ ] Implement the first real LLM provider.
-- [ ] Keep provider SDK details outside the controller and adapter.
-- [ ] Build the strict structured-response schema.
-- [ ] Delimit question content as untrusted data in the prompt.
-- [ ] Send option IDs and text, never locators or selectors.
-- [ ] Cap response size.
-- [ ] Add request timeout, rate-limit handling, bounded retry, and provider error mapping.
-- [ ] Record token usage, latency, configured model, and estimated cost.
+- [x] Implement `MockAnswerProvider` for deterministic tests.
+- [x] Implement Gemini, OpenAI, and Anthropic providers behind one contract.
+- [x] Keep provider SDK details outside the controller and adapter.
+- [x] Build the strict structured-response schema.
+- [x] Delimit question content as untrusted data in the prompt.
+- [x] Send option IDs and text, never locators or selectors.
+- [x] Cap response size.
+- [x] Add request timeout, rate-limit handling, bounded retry, and provider error mapping.
+- [x] Record token usage, latency, configured model, and estimated cost.
 - [ ] Build an instructor-approved evaluation dataset with known answers.
 - [ ] Include single-choice, multi-select, negation, ambiguous wording, long prompts, and difficult examples.
 - [ ] Benchmark Haiku, Sonnet, Opus, and any proposed routing cascade.
-- [ ] Measure exact-match accuracy, invalid-response rate, escalation rate, latency, and cost per correct answer.
-- [ ] Measure performance separately for single-choice and multi-select.
+- [x] Implement exact-match, invalid-response, escalation, latency, usage, total-cost, and cost-per-correct metrics.
+- [x] Measure performance separately for single-choice and multi-select.
 - [ ] Inspect performance on the hardest 10–20% of the evaluation set.
 - [ ] Select and document the v1 model profile and review thresholds.
 
@@ -353,16 +353,16 @@ Complete the read-only question-to-answer workflow.
 
 ### Tasks
 
-- [ ] Implement `suggest` mode in the controller.
-- [ ] Inspect and extract the current live question.
-- [ ] Submit the normalized question to the answer router.
-- [ ] Validate the returned decision.
-- [ ] Re-check the live question fingerprint before displaying the decision.
-- [ ] Display selected option IDs and labels clearly.
-- [ ] Display confidence, escalation path, and review status.
-- [ ] Support a manual refresh/retry without advancing the page.
-- [ ] Ensure no page control is clicked in this mode.
-- [ ] Add integration tests with the mock provider.
+- [x] Implement `suggest` mode in the controller.
+- [x] Inspect and extract the current live question.
+- [x] Submit the normalized question to the answer router.
+- [x] Validate the returned decision.
+- [x] Re-check the live question fingerprint before displaying the decision.
+- [x] Display selected option IDs and labels clearly.
+- [x] Display confidence, escalation path, and review status.
+- [x] Support a manual refresh/retry without advancing the page.
+- [x] Ensure no assessment control is clicked in this mode.
+- [x] Add integration tests with the mock provider.
 
 ### Deliverables
 
@@ -382,16 +382,16 @@ Verify that validated option IDs map to the correct live controls without commit
 
 ### Tasks
 
-- [ ] Implement adapter methods for selecting and clearing supported controls.
-- [ ] Re-inspect the page immediately before selection.
-- [ ] Reject selection if the fingerprint changed.
-- [ ] Select exactly one radio option for single-choice questions.
-- [ ] Select the complete intended checkbox set for multi-select questions.
-- [ ] Avoid toggling a checkbox that is already in the desired state.
-- [ ] Verify checked state after each selection.
-- [ ] Confirm that selection alone does not submit the question.
-- [ ] Implement `select` mode without confidence or next-button clicks.
-- [ ] Add tests for duplicate labels, reordered options, disabled inputs, and partial multi-select failure.
+- [x] Implement adapter methods for selecting and clearing supported controls.
+- [x] Re-inspect the page immediately before selection.
+- [x] Reject selection if the fingerprint changed.
+- [x] Select exactly one radio option for single-choice questions.
+- [x] Select the complete intended checkbox set for multi-select questions.
+- [x] Avoid toggling a checkbox that is already in the desired state.
+- [x] Verify checked state after each selection.
+- [x] Confirm that selection alone does not submit the question.
+- [x] Implement `select` mode without confidence or next-button clicks.
+- [x] Add tests for duplicate labels, reordered options, disabled inputs, and partial multi-select failure.
 
 ### Deliverables
 
@@ -403,6 +403,8 @@ Verify that validated option IDs map to the correct live controls without commit
 
 Every selected browser control corresponds to a validated option ID, checked state is verified, and selection mode cannot submit or advance.
 
+**Live validation:** Passed on an authorized practice question. The intended option was visibly selected, the run ledger recorded one selection and zero submissions, and the user's later manual submission confirmed the suggested answer was correct.
+
 ## 13. Phase 9 — Human-confirmed submission and transition verification
 
 ### Goals
@@ -411,17 +413,17 @@ Add a controlled commit path with explicit approval and strong post-action verif
 
 ### Tasks
 
-- [ ] Finalize the mapping between model confidence and Connect confidence controls.
-- [ ] Implement a clear pre-submission summary.
-- [ ] Require explicit user confirmation in `confirm` mode.
-- [ ] Re-check page state, fingerprint, and selected controls after confirmation.
-- [ ] Click the correct confidence/submit control exactly once.
-- [ ] Mark the ledger as submission-pending before the click.
-- [ ] Wait for a verified result: feedback, changed fingerprint, or completion.
-- [ ] Mark the ledger as submitted only after verified transition evidence.
-- [ ] If the result is ambiguous, stop without clicking again.
-- [ ] Advance only when the next action is positively identified and allowed.
-- [ ] Test browser closure, network delay, session expiry, modal appearance, and interruption around submission.
+- [x] Finalize the mapping between model confidence and Connect confidence controls.
+- [x] Implement a clear pre-submission summary.
+- [x] Require explicit user confirmation in `confirm` mode.
+- [x] Re-check page state, fingerprint, and selected controls after confirmation.
+- [x] Click the correct confidence/submit control exactly once.
+- [x] Mark the ledger as submission-pending before the click.
+- [x] Wait for a verified result: feedback, changed fingerprint, or completion.
+- [x] Mark the ledger as submitted only after verified transition evidence.
+- [x] If the result is ambiguous, stop without clicking again.
+- [x] Advance only when the next action is positively identified and allowed (v1 confirm mode intentionally does not click Next Question).
+- [x] Test browser closure/interruption handling, network delay, session expiry, and modal appearance around submission.
 
 ### Deliverables
 
@@ -433,6 +435,8 @@ Add a controlled commit path with explicit approval and strong post-action verif
 ### Exit gate
 
 Every committed sandbox answer produces one verified transition or one safe diagnostic stop, with no blind submission retry.
+
+**Live validation:** Passed on an authorized practice question. After the user's explicit `submit` command, confirm mode performed one confidence click and recorded one submission, one verified feedback transition, and zero failures. No Next Question control was clicked.
 
 ## 14. Phase 10 — Optional automatic sandbox mode
 
@@ -449,16 +453,16 @@ Enable limited automatic progression only if it remains authorized and all previ
 
 ### Tasks
 
-- [ ] Require both `RUN_MODE=auto` and `ALLOW_SANDBOX_SUBMISSION=true`.
-- [ ] Display a startup warning and configured target URL.
-- [ ] Restrict navigation to the authorized host and expected quiz route.
-- [ ] Apply the model confidence/review threshold.
-- [ ] Stop on model disagreement, low confidence, unsupported content, or extraction quality warnings.
-- [ ] Add a configurable maximum number of questions/actions per run.
-- [ ] Add a user-accessible emergency stop.
-- [ ] Add per-question and per-run cost caps.
-- [ ] Complete short, then progressively longer sandbox runs.
-- [ ] Review the full run ledger and diagnostics after each trial.
+- [x] Require both `RUN_MODE=auto` and `ALLOW_SANDBOX_SUBMISSION=true`.
+- [x] Display a startup warning and configured target URL.
+- [x] Restrict navigation to the authorized host and expected quiz route.
+- [x] Apply the model confidence/review threshold.
+- [x] Stop on model disagreement, low confidence, unsupported content, preselected controls, or extraction quality warnings.
+- [x] Add a configurable maximum number of questions/actions per run.
+- [x] Add a user-accessible emergency stop.
+- [x] Add per-question and per-run cost caps.
+- [x] Complete short, then progressively longer sandbox runs.
+- [x] Review the full run ledger and diagnostics after each trial.
 
 ### Deliverables
 
@@ -470,6 +474,14 @@ Enable limited automatic progression only if it remains authorized and all previ
 ### Exit gate
 
 An authorized end-to-end sandbox run completes within configured limits, with every action recorded and no duplicate, unsupported, or unverified submission.
+
+**Initial live validation:** A one-question authorized practice run completed at the configured limit with one selection, one submission, one feedback-verified transition, and zero failures. The 12-event audit ledger contained no prompt text, option text, or API-key labels. Automatic submission was disabled again immediately after the trial. Progressively longer trials remain pending.
+
+**Progressive-run observation:** A three-question authorized run verified its first selection, submission, and feedback transition with zero failures. After Next, Connect presented a drag-and-drop question containing choice-like fallback markup, which the first classifier treated as an ambiguous transition; it still performed no model call or assessment action on that question. The adapter now makes Connect's explicit `awd-probe-type-*` marker authoritative. Unsupported and image-dependent questions enter a manual handoff in the same browser: the user answers, submits, and advances, then types `resume`; the controller continues only after reinspection confirms a supported choice question. Budgets and action limits remain cumulative, and `stop` remains available. Automatic submission was disabled again after the trial.
+
+**Completed multi-question validation:** The repeated three-submission trial successfully exercised the manual handoff. Auto mode verified one correct submission, paused without a model call or assessment action on the unsupported question, resumed only after the user manually answered and advanced, and then verified two more correct submissions. The run reached its configured limit with three selections, three submissions, three verified transitions, two Next clicks, one handoff/resume pair, zero failures, and `$0.000492` total model cost. All 33 audit events were free of prompt text, option text, and credential labels. Automatic submission was disabled again after the trial.
+
+**Repeated-question handling:** Connect may intentionally repeat practice questions. Auto mode now reports and audits each repeated occurrence, obtains a fresh decision for the current option ordering, and permits a new guarded ledger lifecycle only after the previous attempt had a verified transition. Identical content and render fingerprints are supported after a verified Next transition; action, submission, and cost limits continue across repeats.
 
 ## 15. Phase 11 — Hardening and regression testing
 

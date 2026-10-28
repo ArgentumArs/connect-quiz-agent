@@ -34,6 +34,11 @@ export interface AnswerDecision {
   needsReview: boolean;
 }
 
+export interface DecisionQuestion {
+  questionType: ChoiceQuestionType;
+  options: Array<Pick<ChoiceOption, 'id' | 'disabled'>>;
+}
+
 export interface ChoiceQuestionInput {
   questionType: ChoiceQuestionType;
   prompt: string;

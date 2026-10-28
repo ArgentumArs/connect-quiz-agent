@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { loadConfig } from '../src/config.js';
+import { loadConfig, loadEvaluationSecrets } from '../src/config.js';
 
 describe('loadConfig', () => {
   it('uses safe non-submitting defaults', () => {
@@ -14,6 +14,12 @@ describe('loadConfig', () => {
     expect(config.CAPTURE_FAILURE_SCREENSHOTS).toBe(false);
     expect(config.CAPTURE_FAILURE_TRACES).toBe(false);
     expect(config.PRUNE_EXPIRED_ARTIFACTS).toBe(false);
+    expect(config.MODEL_RELEASE_REPORT_PATH).toBe('');
+    expect(config.LIVE_RUN_BUDGET_USD).toBe(0.1);
+    expect(config.ALLOW_FREE_TIER_EVAL).toBe(false);
+    expect(config.EVAL_BUDGET_USD).toBe(1);
+    expect(config.AUTO_MAX_QUESTIONS_PER_RUN).toBe(3);
+    expect(config.AUTO_MAX_ACTIONS_PER_RUN).toBe(12);
   });
 
   it('rejects automatic mode without explicit sandbox authorization', () => {
@@ -30,5 +36,24 @@ describe('loadConfig', () => {
 
     expect(config.RUN_MODE).toBe('auto');
     expect(config.ALLOW_SANDBOX_SUBMISSION).toBe(true);
+  });
+
+  it('bounds automatic question and action limits', () => {
+    expect(() => loadConfig({ AUTO_MAX_QUESTIONS_PER_RUN: '26' })).toThrow();
+    expect(() => loadConfig({ AUTO_MAX_ACTIONS_PER_RUN: '101' })).toThrow();
+  });
+
+  it('loads the free-tier key only through the evaluation secret boundary', () => {
+    const environment = { GEMINI_EVAL_API_KEY: 'evaluation-only' };
+    expect(loadConfig(environment)).not.toHaveProperty('GEMINI_EVAL_API_KEY');
+    expect(loadEvaluationSecrets(environment)).toEqual({
+      GEMINI_EVAL_API_KEY: 'evaluation-only',
+    });
+  });
+
+  it('rejects a live run budget below the per-question budget', () => {
+    expect(() =>
+      loadConfig({ LIVE_QUESTION_BUDGET_USD: '0.02', LIVE_RUN_BUDGET_USD: '0.01' }),
+    ).toThrow(/run budget must be at least/iu);
   });
 });

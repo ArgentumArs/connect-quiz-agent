@@ -11,6 +11,7 @@ auth.json
 storage-state.json
 
 artifacts/
+evaluation/datasets/*.jsonl
 test-results/
 playwright-report/
 *.log

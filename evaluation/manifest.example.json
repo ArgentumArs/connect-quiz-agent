@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "datasetFile": "evaluation/datasets/approved-v1.jsonl",
+  "sha256": "replace-after-dataset-approval",
+  "itemCount": 100,
+  "categoryDistribution": {
+    "single_choice": 0,
+    "multiple_selection": 0,
+    "negation": 0,
+    "ambiguous": 0,
+    "long": 0,
+    "difficult": 0
+  }
+}

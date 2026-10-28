@@ -52,9 +52,19 @@ export async function runLiveInspection(config: AppConfig): Promise<PageState> {
     await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
 
     const adapter = new ConnectPageAdapter();
-    const state = await adapter.inspectPage(page, {
+    let state = await adapter.inspectPage(page, {
       settleTimeoutMs: config.ACTION_TIMEOUT_MS,
     });
+    if (state.kind === 'blocking_dialog') {
+      const dismissed = await adapter.dismissKnownInformationalDialog(page);
+      if (dismissed) {
+        await logger.log('informational_dialog_dismissed', { dialog: 'assignment_tips' });
+        console.log('Dismissed informational dialog: Assignment Tips.');
+        state = await adapter.inspectPage(page, {
+          settleTimeoutMs: config.ACTION_TIMEOUT_MS,
+        });
+      }
+    }
 
     if (state.kind === 'choice_question') {
       currentFingerprint = state.question.contentFingerprint;
@@ -114,7 +124,7 @@ export async function runLiveInspection(config: AppConfig): Promise<PageState> {
   }
 }
 
-async function loadSessionMetadata(config: AppConfig): Promise<SessionMetadata> {
+export async function loadSessionMetadata(config: AppConfig): Promise<SessionMetadata> {
   const metadataPath = resolveProjectPath(config.SESSION_METADATA_PATH);
   try {
     return await readSessionMetadata(metadataPath);
@@ -123,7 +133,7 @@ async function loadSessionMetadata(config: AppConfig): Promise<SessionMetadata> 
   }
 }
 
-async function restoreSessionStorage(
+export async function restoreSessionStorage(
   context: BrowserContext,
   metadata: SessionMetadata,
 ): Promise<void> {
@@ -215,6 +225,7 @@ export function formatInspectionSummary(state: PageState, includeQuestionContent
       lines.push(`Reason: ${state.reason}`);
       break;
     case 'blocking_dialog':
+      lines.push(`Dialog: ${state.description}`);
       lines.push('Action required: review the blocking dialog manually.');
       break;
     case 'unexpected':

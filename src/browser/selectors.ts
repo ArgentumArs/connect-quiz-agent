@@ -1,5 +1,6 @@
 export const selectors = {
   activeProbe: '.main__probe',
+  declaredProbeType: 'aa-air-item[class*="awd-probe-type-"]',
   singleChoice: '.multiple-choice-component',
   multipleSelection: '.multiple-select-component',
   singleChoiceScoring: '.multiple-choice-component.-scoring',

@@ -76,6 +76,35 @@ describe('RunLedger', () => {
     expect(ledger.summary()).toMatchObject({ questionsObserved: 1, inspections: 2 });
   });
 
+  it('allows a new guarded lifecycle after a verified repeated question', () => {
+    const ledger = new RunLedger('run-repeat');
+    const first = question('render-1');
+    const second = question('render-2');
+
+    ledger.recordInspection(first);
+    ledger.recordDecision(first.contentFingerprint);
+    ledger.recordSelection(first.contentFingerprint);
+    ledger.markSubmissionPending(first.contentFingerprint);
+    ledger.markSubmissionVerified(first.contentFingerprint);
+    ledger.markTransitionVerified(first.contentFingerprint);
+
+    expect(ledger.recordInspection(second).status).toBe('inspected');
+    ledger.recordDecision(second.contentFingerprint);
+    ledger.recordSelection(second.contentFingerprint);
+    ledger.markSubmissionPending(second.contentFingerprint);
+    ledger.markSubmissionVerified(second.contentFingerprint);
+    ledger.markTransitionVerified(second.contentFingerprint);
+
+    expect(ledger.summary()).toMatchObject({
+      questionsObserved: 1,
+      inspections: 2,
+      decisions: 2,
+      selections: 2,
+      submissions: 2,
+      transitions: 2,
+    });
+  });
+
   it('reports paused and failed terminal states', () => {
     const paused = new RunLedger('paused');
     paused.pauseRun();

@@ -5,6 +5,7 @@ export type PolicyAction = 'display' | 'select' | 'confirm' | 'submit' | 'pause'
 export type PolicyReason =
   | 'inspect_mode'
   | 'suggest_mode'
+  | 'suggest_mode_review_required'
   | 'selection_allowed'
   | 'confirmation_required'
   | 'automatic_submission_allowed'
@@ -29,6 +30,16 @@ export function evaluateRunPolicy(input: PolicyInput): PolicyResult {
     return { action: 'pause', reason: 'render_changed' };
   }
 
+  if (input.mode === 'suggest') {
+    return {
+      action: 'display',
+      reason:
+        input.decision.needsReview || input.decision.confidence === 'low'
+          ? 'suggest_mode_review_required'
+          : 'suggest_mode',
+    };
+  }
+
   if (input.decision.needsReview) {
     return { action: 'pause', reason: 'model_requested_review' };
   }
@@ -40,8 +51,6 @@ export function evaluateRunPolicy(input: PolicyInput): PolicyResult {
   switch (input.mode) {
     case 'inspect':
       return { action: 'display', reason: 'inspect_mode' };
-    case 'suggest':
-      return { action: 'display', reason: 'suggest_mode' };
     case 'select':
       return { action: 'select', reason: 'selection_allowed' };
     case 'confirm':

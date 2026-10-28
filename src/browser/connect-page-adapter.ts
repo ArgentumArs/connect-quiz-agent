@@ -22,6 +22,19 @@ export class SelectorContractError extends Error {
   }
 }
 
+export class SelectionContractError extends Error {
+  public constructor(message: string) {
+    super(message);
+    this.name = 'SelectionContractError';
+  }
+}
+
+export interface SelectionResult {
+  selectedOptionIds: string[];
+  inputType: 'radio' | 'checkbox';
+  changedControlCount: number;
+}
+
 export interface InspectPageOptions {
   settleTimeoutMs?: number;
   pollIntervalMs?: number;
@@ -35,6 +48,7 @@ export class ConnectPageAdapter {
     const settleTimeoutMs = options.settleTimeoutMs ?? 0;
     const pollIntervalMs = options.pollIntervalMs ?? 50;
     const deadline = Date.now() + settleTimeoutMs;
+    let lastUnsupportedState: Extract<PageState, { kind: 'unsupported_question' }> | undefined;
 
     do {
       const frames = await this.findRelevantFrames(page);
@@ -44,13 +58,19 @@ export class ConnectPageAdapter {
       }
 
       if (frames.length === 1) {
-        return this.inspectFrame(frames[0]!);
+        const state = await this.inspectFrame(frames[0]!);
+        if (state.kind !== 'unsupported_question' || Date.now() >= deadline) {
+          return state;
+        }
+        lastUnsupportedState = state;
       }
 
       if (Date.now() < deadline) {
         await page.waitForTimeout(Math.min(pollIntervalMs, deadline - Date.now()));
       }
     } while (Date.now() < deadline);
+
+    if (lastUnsupportedState !== undefined) return lastUnsupportedState;
 
     const readyState = await page.evaluate(() => document.readyState);
     return readyState === 'loading'
@@ -62,7 +82,8 @@ export class ConnectPageAdapter {
     const matches = await Promise.all(
       page.frames().map(async (frame) => {
         try {
-          return (await frame.locator(relevantSurfaceSelector).count()) > 0 ? frame : undefined;
+          const visibleSurfaces = frame.locator(relevantSurfaceSelector).filter({ visible: true });
+          return (await visibleSurfaces.count()) > 0 ? frame : undefined;
         } catch {
           return undefined;
         }
@@ -72,9 +93,208 @@ export class ConnectPageAdapter {
     return matches.filter((frame): frame is Frame => frame !== undefined);
   }
 
+  public async dismissKnownInformationalDialog(page: Page): Promise<boolean> {
+    for (const frame of page.frames()) {
+      const dialogs = frame.locator(selectors.blockingDialog).filter({ visible: true });
+      for (let index = 0; index < (await dialogs.count()); index += 1) {
+        const dialog = dialogs.nth(index);
+        const description = await this.readOptionalText(dialog);
+        if (!isAssignmentTipsDialog(description)) continue;
+
+        const acknowledgement = dialog
+          .getByRole('button', { name: 'Got It', exact: true })
+          .filter({ visible: true });
+        if ((await acknowledgement.count()) !== 1) return false;
+        await acknowledgement.click();
+        await dialog.waitFor({ state: 'hidden', timeout: 2_000 });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public async selectOptions(
+    expectedRenderFingerprint: string,
+    selectedOptionIds: string[],
+  ): Promise<SelectionResult> {
+    this.assertCurrentRender(expectedRenderFingerprint);
+    const selected = new Set(selectedOptionIds);
+    if (selected.size !== selectedOptionIds.length || selected.size === 0) {
+      throw new SelectionContractError('Selection must contain unique option IDs.');
+    }
+    for (const id of selected) {
+      if (!this.optionLocators.has(id)) {
+        throw new SelectionContractError(`Unknown option ID: ${id}.`);
+      }
+    }
+
+    const entries = [...this.optionLocators.entries()];
+    const inputTypes = new Set(
+      await Promise.all(entries.map(([, input]) => input.getAttribute('type'))),
+    );
+    if (inputTypes.size !== 1) {
+      throw new SelectionContractError('Question inputs did not share one supported type.');
+    }
+    const inputType = [...inputTypes][0];
+    if (inputType !== 'radio' && inputType !== 'checkbox') {
+      throw new SelectionContractError('Question inputs were not radio buttons or checkboxes.');
+    }
+    if (inputType === 'radio' && selected.size !== 1) {
+      throw new SelectionContractError('Single-choice selection requires exactly one option.');
+    }
+
+    const original = new Map<string, boolean>();
+    for (const [id, input] of entries) {
+      original.set(id, await input.isChecked());
+      if (selected.has(id) && (await input.isDisabled())) {
+        throw new SelectionContractError(`Selected option ${id} is disabled.`);
+      }
+    }
+
+    let changedControlCount = 0;
+    try {
+      for (const [id, input] of entries) {
+        const desired = selected.has(id);
+        const checked = await input.isChecked();
+        if (checked === desired) continue;
+        if (await input.isDisabled()) {
+          throw new SelectionContractError(`Option ${id} is disabled and cannot be changed.`);
+        }
+        changedControlCount += 1;
+        if (desired) {
+          await input.check({ force: true });
+        } else if (inputType === 'checkbox') {
+          await input.uncheck({ force: true });
+        }
+      }
+      await this.assertCheckedSet(selected);
+    } catch (error) {
+      await this.restoreCheckedState(original, inputType);
+      throw new SelectionContractError(
+        `Selection failed and the prior checked state was restored: ${error instanceof Error ? error.message : 'unknown error'}`,
+      );
+    }
+
+    return { selectedOptionIds: [...selected], inputType, changedControlCount };
+  }
+
+  public async verifySelectedOptions(
+    expectedRenderFingerprint: string,
+    selectedOptionIds: string[],
+  ): Promise<void> {
+    this.assertCurrentRender(expectedRenderFingerprint);
+    await this.assertCheckedSet(new Set(selectedOptionIds));
+  }
+
+  public async selectedOptionIds(expectedRenderFingerprint: string): Promise<string[]> {
+    this.assertCurrentRender(expectedRenderFingerprint);
+    const selected: string[] = [];
+    for (const [id, input] of this.optionLocators) {
+      if (await input.isChecked()) selected.push(id);
+    }
+    return selected;
+  }
+
+  public async clearCheckboxSelection(expectedRenderFingerprint: string): Promise<void> {
+    this.assertCurrentRender(expectedRenderFingerprint);
+    for (const input of this.optionLocators.values()) {
+      if ((await input.getAttribute('type')) !== 'checkbox') {
+        throw new SelectionContractError('Only checkbox selections can be cleared safely.');
+      }
+      if (await input.isChecked()) await input.uncheck();
+    }
+    await this.assertCheckedSet(new Set());
+  }
+
+  public async submitConfidence(
+    page: Page,
+    expectedRenderFingerprint: string,
+    confidence: 'high' | 'medium' | 'low',
+  ): Promise<void> {
+    this.assertCurrentRender(expectedRenderFingerprint);
+    const selector =
+      confidence === 'high'
+        ? selectors.confidenceHigh
+        : confidence === 'medium'
+          ? selectors.confidenceMedium
+          : selectors.confidenceLow;
+    const controls = page.locator(selector).filter({ visible: true });
+    if ((await controls.count()) !== 1) {
+      throw new SelectionContractError(`Expected one visible ${confidence} confidence control.`);
+    }
+    const control = controls.first();
+    if (await control.isDisabled()) {
+      throw new SelectionContractError(`${confidence} confidence control is disabled.`);
+    }
+    await control.click();
+  }
+
+  public async waitForConfidenceReady(
+    page: Page,
+    expectedRenderFingerprint: string,
+    confidence: 'high' | 'medium' | 'low',
+    timeoutMs: number,
+  ): Promise<void> {
+    this.assertCurrentRender(expectedRenderFingerprint);
+    const selector =
+      confidence === 'high'
+        ? selectors.confidenceHigh
+        : confidence === 'medium'
+          ? selectors.confidenceMedium
+          : selectors.confidenceLow;
+    await this.waitForUniqueEnabledControl(page, selector, `${confidence} confidence`, timeoutMs);
+  }
+
+  public async clickNextQuestion(page: Page): Promise<void> {
+    const controls = page.locator(selectors.nextQuestion).filter({ visible: true });
+    if ((await controls.count()) !== 1) {
+      throw new SelectionContractError('Expected one visible Next Question control.');
+    }
+    const control = controls.first();
+    if (await control.isDisabled()) {
+      throw new SelectionContractError('Next Question control is disabled.');
+    }
+    await control.click();
+  }
+
+  public async waitForNextQuestionReady(page: Page, timeoutMs: number): Promise<void> {
+    await this.waitForUniqueEnabledControl(
+      page,
+      selectors.nextQuestion,
+      'Next Question',
+      timeoutMs,
+    );
+  }
+
+  private async waitForUniqueEnabledControl(
+    page: Page,
+    selector: string,
+    label: string,
+    timeoutMs: number,
+  ): Promise<void> {
+    const deadline = Date.now() + Math.max(0, timeoutMs);
+    let visibleCount: number;
+
+    do {
+      const controls = page.locator(selector).filter({ visible: true });
+      visibleCount = await controls.count();
+      if (visibleCount > 1) {
+        throw new SelectionContractError(`Expected one visible ${label} control.`);
+      }
+      if (visibleCount === 1 && !(await controls.first().isDisabled())) return;
+      if (Date.now() >= deadline) break;
+      await page.waitForTimeout(Math.min(50, deadline - Date.now()));
+    } while (Date.now() <= deadline);
+
+    if (visibleCount !== 1) {
+      throw new SelectionContractError(`Expected one visible ${label} control.`);
+    }
+    throw new SelectionContractError(`${label} control is disabled after the readiness timeout.`);
+  }
+
   private async inspectFrame(frame: Frame): Promise<PageState> {
     try {
-      const sessionError = frame.locator(selectors.sessionError);
+      const sessionError = frame.locator(selectors.sessionError).filter({ visible: true });
       if ((await sessionError.count()) > 0) {
         const message = await this.readOptionalText(frame.locator(selectors.sessionErrorBody));
         return { kind: 'session_expired', message: message ?? 'Session expired.' };
@@ -85,14 +305,51 @@ export class ConnectPageAdapter {
         return { kind: 'feedback', result: correctness };
       }
 
-      const dialogs = frame.locator(selectors.blockingDialog);
+      const dialogs = frame.locator(selectors.blockingDialog).filter({ visible: true });
       if ((await dialogs.count()) > 0) {
         const description = await this.readOptionalText(dialogs.first());
-        return { kind: 'blocking_dialog', description: description ?? 'Blocking dialog detected.' };
+        return {
+          kind: 'blocking_dialog',
+          description: description ?? 'Blocking dialog detected.',
+        };
       }
 
-      const singleChoiceCount = await frame.locator(selectors.singleChoice).count();
-      const multipleSelectionCount = await frame.locator(selectors.multipleSelection).count();
+      const declaredProbeTypes = frame
+        .locator(selectors.declaredProbeType)
+        .filter({ visible: true });
+      const declaredProbeTypeCount = await declaredProbeTypes.count();
+      if (declaredProbeTypeCount > 1) {
+        throw new SelectorContractError(
+          'multiple_declared_probe_types',
+          'Expected at most one declared probe type.',
+        );
+      }
+      if (declaredProbeTypeCount === 1) {
+        const classNames = await declaredProbeTypes.first().getAttribute('class');
+        const declaredProbeType = classNames
+          ?.split(/\s+/u)
+          .find((className) => className.startsWith('awd-probe-type-'));
+        const supportedProbeTypes = new Set([
+          'awd-probe-type-multiple_choice',
+          'awd-probe-type-multiple_select',
+          'awd-probe-type-multiple_selection',
+        ]);
+        if (declaredProbeType !== undefined && !supportedProbeTypes.has(declaredProbeType)) {
+          this.clearOptionSnapshot();
+          return {
+            kind: 'unsupported_question',
+            detectedType: declaredProbeType.replace('awd-probe-type-', ''),
+            reason: 'The declared Connect question type is not supported.',
+          };
+        }
+      }
+
+      const singleChoice = frame.locator(selectors.singleChoice).filter({ visible: true });
+      const multipleSelection = frame
+        .locator(selectors.multipleSelection)
+        .filter({ visible: true });
+      const singleChoiceCount = await singleChoice.count();
+      const multipleSelectionCount = await multipleSelection.count();
 
       if (singleChoiceCount + multipleSelectionCount > 1) {
         throw new SelectorContractError(
@@ -102,23 +359,16 @@ export class ConnectPageAdapter {
       }
 
       if (singleChoiceCount === 1) {
-        return await this.extractChoiceQuestion(
-          frame.locator(selectors.singleChoice),
-          'single_choice',
-        );
+        return await this.extractChoiceQuestion(singleChoice, 'single_choice');
       }
 
       if (multipleSelectionCount === 1) {
-        return await this.extractChoiceQuestion(
-          frame.locator(selectors.multipleSelection),
-          'multiple_selection',
-        );
+        return await this.extractChoiceQuestion(multipleSelection, 'multiple_selection');
       }
 
-      if ((await frame.locator(selectors.activeProbe).count()) === 1) {
-        const legend = await this.readOptionalText(
-          frame.locator(`${selectors.activeProbe} legend`).first(),
-        );
+      const activeProbe = frame.locator(selectors.activeProbe).filter({ visible: true });
+      if ((await activeProbe.count()) === 1) {
+        const legend = await this.readOptionalText(activeProbe.locator('legend').first());
         return {
           kind: 'unsupported_question',
           detectedType: legend ?? 'unknown',
@@ -139,16 +389,17 @@ export class ConnectPageAdapter {
   private async detectFeedback(
     frame: Frame,
   ): Promise<'correct' | 'incorrect' | 'unknown' | undefined> {
-    if ((await frame.locator(selectors.resultCorrect).count()) > 0) {
+    if ((await frame.locator(selectors.resultCorrect).filter({ visible: true }).count()) > 0) {
       return 'correct';
     }
-    if ((await frame.locator(selectors.resultIncorrect).count()) > 0) {
+    if ((await frame.locator(selectors.resultIncorrect).filter({ visible: true }).count()) > 0) {
       return 'incorrect';
     }
 
     const hasScoringComponent =
-      (await frame.locator(selectors.singleChoiceScoring).count()) > 0 ||
-      (await frame.locator(selectors.multipleSelectionScoring).count()) > 0;
+      (await frame.locator(selectors.singleChoiceScoring).filter({ visible: true }).count()) > 0 ||
+      (await frame.locator(selectors.multipleSelectionScoring).filter({ visible: true }).count()) >
+        0;
     return hasScoringComponent ? 'unknown' : undefined;
   }
 
@@ -225,10 +476,48 @@ export class ConnectPageAdapter {
     return text.length > 0 ? text : undefined;
   }
 
+  private assertCurrentRender(expectedRenderFingerprint: string): void {
+    if (
+      this.currentRenderFingerprint === undefined ||
+      this.currentRenderFingerprint !== expectedRenderFingerprint
+    ) {
+      throw new SelectionContractError('The live render fingerprint changed before the action.');
+    }
+  }
+
+  private async assertCheckedSet(expected: Set<string>): Promise<void> {
+    for (const [id, input] of this.optionLocators) {
+      if ((await input.isChecked()) !== expected.has(id)) {
+        throw new SelectionContractError(`Checked state verification failed for option ${id}.`);
+      }
+    }
+  }
+
+  private async restoreCheckedState(
+    original: Map<string, boolean>,
+    inputType: 'radio' | 'checkbox',
+  ): Promise<void> {
+    if (inputType === 'radio') return;
+    for (const [id, input] of this.optionLocators) {
+      const desired = original.get(id) ?? false;
+      const checked = await input.isChecked().catch(() => desired);
+      if (checked === desired) continue;
+      await (desired ? input.check({ force: true }) : input.uncheck({ force: true })).catch(
+        () => undefined,
+      );
+    }
+  }
+
   private clearOptionSnapshot(): void {
     this.optionLocators.clear();
     this.currentRenderFingerprint = undefined;
   }
+}
+
+function isAssignmentTipsDialog(description: string | undefined): boolean {
+  if (description === undefined) return false;
+  const normalized = description.replace(/\s+/gu, ' ').trim();
+  return normalized.startsWith('Assignment Tips ') && normalized.endsWith(' Got It');
 }
 
 export function optionIdFromIndex(index: number): string {

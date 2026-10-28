@@ -19,10 +19,19 @@
     "start": "tsx src/cli.ts",
     "auth": "tsx src/cli.ts auth",
     "inspect": "tsx src/cli.ts inspect",
+    "suggest": "tsx src/cli.ts suggest",
+    "select": "tsx src/cli.ts select",
+    "confirm": "tsx src/cli.ts confirm",
+    "auto": "tsx src/cli.ts auto",
+    "eval": "tsx src/cli.ts eval",
+    "eval:capture": "tsx src/cli.ts eval-capture",
     "config:check": "tsx src/cli.ts config-check"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.129.0",
+    "@google/genai": "^2.24.0",
     "dotenv": "^18.0.4",
+    "openai": "^7.24.0",
     "playwright": "^1.63.0",
     "zod": "^4.6.5"
   },

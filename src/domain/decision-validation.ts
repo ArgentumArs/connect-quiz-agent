@@ -1,4 +1,4 @@
-import type { AnswerDecision, ChoiceQuestion } from './types.js';
+import type { AnswerDecision, DecisionQuestion } from './types.js';
 import { answerDecisionSchema } from './schemas.js';
 
 export class DecisionValidationError extends Error {
@@ -12,7 +12,7 @@ export class DecisionValidationError extends Error {
 }
 
 export function validateAnswerDecision(
-  question: ChoiceQuestion,
+  question: DecisionQuestion,
   candidate: unknown,
 ): AnswerDecision {
   const parsed = answerDecisionSchema.safeParse(candidate);

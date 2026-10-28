@@ -58,6 +58,7 @@ export class RunLedger {
     if (existing !== undefined) {
       existing.latestRenderFingerprint = question.renderFingerprint;
       existing.inspections += 1;
+      if (existing.status === 'transition_verified') existing.status = 'inspected';
       return { ...existing };
     }
 

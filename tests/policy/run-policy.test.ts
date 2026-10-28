@@ -51,4 +51,14 @@ describe('evaluateRunPolicy', () => {
       }),
     ).toEqual({ action: 'pause', reason: 'automatic_mode_requires_high_confidence' });
   });
+
+  it('displays a tentative suggestion with review status in suggest mode', () => {
+    expect(
+      evaluateRunPolicy({
+        mode: 'suggest',
+        decision: { ...highConfidence, confidence: 'low', needsReview: true },
+        renderFingerprintMatches: true,
+      }),
+    ).toEqual({ action: 'display', reason: 'suggest_mode_review_required' });
+  });
 });
