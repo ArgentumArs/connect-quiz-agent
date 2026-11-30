@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 2,
+  "stage": "release",
+  "createdAt": "2026-10-27T00:31:26.788Z",
+  "datasetHash": "27590f996c6b25f40d662613d52aa0fdcd3b7e2502d11fd58badb7fd486dac70",
+  "datasetItemCount": 100,
+  "datasetTagCounts": {
+    "multi_select": 27,
+    "negation": 0,
+    "ambiguous": 0,
+    "long": 1,
+    "difficult": 0
+  },
+  "promptVersion": "quiz-answer-v1",
+  "priceCatalogVersion": "2026-10-26",
+  "budgetLimitUsd": 1,
+  "paidCostUsd": 0.0260931,
+  "complete": true,
+  "candidates": [
+    {
+      "id": "gemini-3-1-flash-lite-paid",
+      "provider": "gemini",
+      "model": "gemini-3.1-flash-lite",
+      "pricingTier": "paid",
+      "route": {
+        "kind": "single"
+      }
+    },
+    {
+      "id": "gemini-3-5-flash-lite-paid",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "pricingTier": "paid",
+      "route": {
+        "kind": "single"
+      }
+    },
+    {
+      "id": "gemini-3-8-flash-paid",
+      "provider": "gemini",
+      "model": "gemini-3.8-flash",
+      "pricingTier": "paid",
+      "route": {
+        "kind": "single"
+      }
+    },
+    {
+      "id": "cascade_gemini-3-5-flash-lite-paid__gemini-3-1-flash-lite-paid",
+      "provider": "mock",
+      "model": "gemini-3-5-flash-lite-paid->gemini-3-1-flash-lite-paid",
+      "pricingTier": "paid",
+      "route": {
+        "kind": "risk_gated_cascade",
+        "primaryCandidateId": "gemini-3-5-flash-lite-paid",
+        "escalationCandidateId": "gemini-3-1-flash-lite-paid"
+      }
+    },
+    {
+      "id": "cascade_gemini-3-5-flash-lite-paid__gemini-3-8-flash-paid",
+      "provider": "mock",
+      "model": "gemini-3-5-flash-lite-paid->gemini-3-8-flash-paid",
+      "pricingTier": "paid",
+      "route": {
+        "kind": "risk_gated_cascade",
+        "primaryCandidateId": "gemini-3-5-flash-lite-paid",
+        "escalationCandidateId": "gemini-3-8-flash-paid"
+      }
+    },
+    {
+      "id": "cascade_gemini-3-1-flash-lite-paid__gemini-3-5-flash-lite-paid",
+      "provider": "mock",
+      "model": "gemini-3-1-flash-lite-paid->gemini-3-5-flash-lite-paid",
+      "pricingTier": "paid",
+      "route": {
+        "kind": "risk_gated_cascade",
+        "primaryCandidateId": "gemini-3-1-flash-lite-paid",
+        "escalationCandidateId": "gemini-3-5-flash-lite-paid"
+      }
+    },
+    {
+      "id": "cascade_gemini-3-1-flash-lite-paid__gemini-3-8-flash-paid",
+      "provider": "mock",
+      "model": "gemini-3-1-flash-lite-paid->gemini-3-8-flash-paid",
+      "pricingTier": "paid",
+      "route": {
+        "kind": "risk_gated_cascade",
+        "primaryCandidateId": "gemini-3-1-flash-lite-paid",
+        "escalationCandidateId": "gemini-3-8-flash-paid"
+      }
+    },
+    {
+      "id": "cascade_gemini-3-8-flash-paid__gemini-3-5-flash-lite-paid",
+      "provider": "mock",
+      "model": "gemini-3-8-flash-paid->gemini-3-5-flash-lite-paid",
+      "pricingTier": "paid",
+      "route": {
+        "kind": "risk_gated_cascade",
+        "primaryCandidateId": "gemini-3-8-flash-paid",
+        "escalationCandidateId": "gemini-3-5-flash-lite-paid"
+      }
+    },
+    {
+      "id": "cascade_gemini-3-8-flash-paid__gemini-3-1-flash-lite-paid",
+      "provider": "mock",
+      "model": "gemini-3-8-flash-paid->gemini-3-1-flash-lite-paid",
+      "pricingTier": "paid",
+      "route": {
+        "kind": "risk_gated_cascade",
+        "primaryCandidateId": "gemini-3-8-flash-paid",
+        "escalationCandidateId": "gemini-3-1-flash-lite-paid"
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "candidateId": "gemini-3-1-flash-lite-paid",
+      "total": 100,
+      "correct": 93,
+      "singleChoiceTotal": 73,
+      "singleChoiceCorrect": 71,
+      "multiSelectTotal": 27,
+      "multiSelectCorrect": 22,
+      "invalidResponses": 0,
+      "escalationRate": 0,
+      "accuracy": 0.93,
+      "singleChoiceAccuracy": 0.9726027397260274,
+      "multiSelectAccuracy": 0.8148148148148148,
+      "averageLatencyMs": 930,
+      "totalCostUsd": 0.010372500000000007,
+      "costPerCorrectUsd": 0.000111532,
+      "eligible": false
+    },
+    {
+      "candidateId": "gemini-3-5-flash-lite-paid",
+      "total": 100,
+      "correct": 94,
+      "singleChoiceTotal": 73,
+      "singleChoiceCorrect": 71,
+      "multiSelectTotal": 27,
+      "multiSelectCorrect": 23,
+      "invalidResponses": 0,
+      "escalationRate": 0,
+      "accuracy": 0.94,
+      "singleChoiceAccuracy": 0.9726027397260274,
+      "multiSelectAccuracy": 0.8518518518518519,
+      "averageLatencyMs": 766,
+      "totalCostUsd": 0.015720600000000005,
+      "costPerCorrectUsd": 0.00016724,
+      "eligible": true
+    },
+    {
+      "candidateId": "gemini-3-8-flash-paid",
+      "total": 100,
+      "correct": 0,
+      "singleChoiceTotal": 73,
+      "singleChoiceCorrect": 0,
+      "multiSelectTotal": 27,
+      "multiSelectCorrect": 0,
+      "invalidResponses": 0,
+      "escalationRate": 0,
+      "accuracy": 0,
+      "singleChoiceAccuracy": 0,
+      "multiSelectAccuracy": 0,
+      "averageLatencyMs": 0,
+      "totalCostUsd": 0,
+      "costPerCorrectUsd": null,
+      "eligible": false
+    },
+    {
+      "candidateId": "cascade_gemini-3-5-flash-lite-paid__gemini-3-1-flash-lite-paid",
+      "total": 100,
+      "correct": 93,
+      "singleChoiceTotal": 73,
+      "singleChoiceCorrect": 71,
+      "multiSelectTotal": 27,
+      "multiSelectCorrect": 22,
+      "invalidResponses": 0,
+      "escalationRate": 0.42,
+      "accuracy": 0.93,
+      "singleChoiceAccuracy": 0.9726027397260274,
+      "multiSelectAccuracy": 0.8148148148148148,
+      "averageLatencyMs": 1150,
+      "totalCostUsd": 0.020189099999999998,
+      "costPerCorrectUsd": 0.000217087,
+      "eligible": false
+    },
+    {
+      "candidateId": "cascade_gemini-3-5-flash-lite-paid__gemini-3-8-flash-paid",
+      "total": 100,
+      "correct": 57,
+      "singleChoiceTotal": 73,
+      "singleChoiceCorrect": 57,
+      "multiSelectTotal": 27,
+      "multiSelectCorrect": 0,
+      "invalidResponses": 0,
+      "escalationRate": 0.42,
+      "accuracy": 0.57,
+      "singleChoiceAccuracy": 0.7808219178082192,
+      "multiSelectAccuracy": 0,
+      "averageLatencyMs": 766,
+      "totalCostUsd": 0.015720600000000005,
+      "costPerCorrectUsd": 0.0002758,
+      "eligible": false
+    },
+    {
+      "candidateId": "cascade_gemini-3-1-flash-lite-paid__gemini-3-5-flash-lite-paid",
+      "total": 100,
+      "correct": 93,
+      "singleChoiceTotal": 73,
+      "singleChoiceCorrect": 71,
+      "multiSelectTotal": 27,
+      "multiSelectCorrect": 22,
+      "invalidResponses": 0,
+      "escalationRate": 0.41,
+      "accuracy": 0.93,
+      "singleChoiceAccuracy": 0.9726027397260274,
+      "multiSelectAccuracy": 0.8148148148148148,
+      "averageLatencyMs": 1249,
+      "totalCostUsd": 0.017146,
+      "costPerCorrectUsd": 0.000184366,
+      "eligible": false
+    },
+    {
+      "candidateId": "cascade_gemini-3-1-flash-lite-paid__gemini-3-8-flash-paid",
+      "total": 100,
+      "correct": 58,
+      "singleChoiceTotal": 73,
+      "singleChoiceCorrect": 58,
+      "multiSelectTotal": 27,
+      "multiSelectCorrect": 0,
+      "invalidResponses": 0,
+      "escalationRate": 0.41,
+      "accuracy": 0.58,
+      "singleChoiceAccuracy": 0.7945205479452054,
+      "multiSelectAccuracy": 0,
+      "averageLatencyMs": 930,
+      "totalCostUsd": 0.010372500000000007,
+      "costPerCorrectUsd": 0.000178836,
+      "eligible": false
+    },
+    {
+      "candidateId": "cascade_gemini-3-8-flash-paid__gemini-3-5-flash-lite-paid",
+      "total": 100,
+      "correct": 94,
+      "singleChoiceTotal": 73,
+      "singleChoiceCorrect": 71,
+      "multiSelectTotal": 27,
+      "multiSelectCorrect": 23,
+      "invalidResponses": 0,
+      "escalationRate": 1,
+      "accuracy": 0.94,
+      "singleChoiceAccuracy": 0.9726027397260274,
+      "multiSelectAccuracy": 0.8518518518518519,
+      "averageLatencyMs": 766,
+      "totalCostUsd": 0.015720600000000005,
+      "costPerCorrectUsd": 0.00016724,
+      "eligible": true
+    },
+    {
+      "candidateId": "cascade_gemini-3-8-flash-paid__gemini-3-1-flash-lite-paid",
+      "total": 100,
+      "correct": 93,
+      "singleChoiceTotal": 73,
+      "singleChoiceCorrect": 71,
+      "multiSelectTotal": 27,
+      "multiSelectCorrect": 22,
+      "invalidResponses": 0,
+      "escalationRate": 1,
+      "accuracy": 0.93,
+      "singleChoiceAccuracy": 0.9726027397260274,
+      "multiSelectAccuracy": 0.8148148148148148,
+      "averageLatencyMs": 930,
+      "totalCostUsd": 0.010372500000000007,
+      "costPerCorrectUsd": 0.000111532,
+      "eligible": false
+    }
+  ],
+  "observations": []
+}

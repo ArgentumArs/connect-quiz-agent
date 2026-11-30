@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 import type { EvaluationCandidate, EvaluationReport } from '../evaluation/types.js';
@@ -31,7 +32,11 @@ export async function loadApprovedModelPolicy(path: string): Promise<ApprovedMod
       'Live suggestion mode requires MODEL_RELEASE_REPORT_PATH from a passing Phase 6 release evaluation.',
     );
   }
-  const raw = JSON.parse(await readFile(resolve(path), 'utf8')) as unknown;
+  const resolvedPath =
+    path.trim().toLocaleLowerCase('en-US') === 'bundled'
+      ? fileURLToPath(new URL('../../config/approved-release-report.json', import.meta.url))
+      : resolve(path);
+  const raw = JSON.parse(await readFile(resolvedPath, 'utf8')) as unknown;
   return approveModelPolicy(evaluationReportSchema.parse(raw));
 }
 

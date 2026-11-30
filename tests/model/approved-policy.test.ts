@@ -5,11 +5,23 @@ import type {
   EvaluationCandidate,
   EvaluationReport,
 } from '../../src/evaluation/types.js';
-import { approveModelPolicy } from '../../src/model/approved-policy.js';
+import { approveModelPolicy, loadApprovedModelPolicy } from '../../src/model/approved-policy.js';
 import { ANSWER_PROMPT_VERSION } from '../../src/model/prompt.js';
 import { PRICE_CATALOG_VERSION } from '../../src/model/pricing.js';
 
 describe('approved live model policy', () => {
+  it('loads the sanitized bundled release policy', async () => {
+    await expect(loadApprovedModelPolicy('bundled')).resolves.toMatchObject({
+      routeId: 'gemini-3-5-flash-lite-paid',
+      kind: 'single',
+      primary: {
+        provider: 'gemini',
+        model: 'gemini-3.5-flash-lite',
+        pricingTier: 'paid',
+      },
+    });
+  });
+
   it('selects the cheapest eligible paid route and skips free evaluation candidates', () => {
     const free = candidate('free', 'gemini', 'gemini-3.1-flash-lite', 'free');
     const paid = candidate('paid', 'openai', 'gpt-6-luna', 'paid');

@@ -19,7 +19,7 @@ const configSchema = z
     LOGIN_START_URL: optionalUrl,
     BROWSER_CHANNEL: z.enum(['chrome', 'msedge']).default('chrome'),
     BROWSER_HEADLESS: booleanString,
-    MODEL_RELEASE_REPORT_PATH: z.string().trim().default(''),
+    MODEL_RELEASE_REPORT_PATH: z.string().trim().default('bundled'),
     GEMINI_API_KEY: z.string().trim().default(''),
     OPENAI_API_KEY: z.string().trim().default(''),
     ANTHROPIC_API_KEY: z.string().trim().default(''),
@@ -42,8 +42,8 @@ const configSchema = z
     ACTION_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
     NAVIGATION_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
     MAX_QUESTIONS_PER_RUN: z.coerce.number().int().positive().max(500).default(25),
-    AUTO_MAX_QUESTIONS_PER_RUN: z.coerce.number().int().positive().max(25).default(3),
-    AUTO_MAX_ACTIONS_PER_RUN: z.coerce.number().int().positive().max(100).default(12),
+    AUTO_MAX_QUESTIONS_PER_RUN: z.coerce.number().int().positive().default(3),
+    AUTO_MAX_ACTIONS_PER_RUN: z.coerce.number().int().positive().default(12),
   })
   .superRefine((config, context) => {
     if (config.RUN_MODE === 'auto' && !config.ALLOW_SANDBOX_SUBMISSION) {

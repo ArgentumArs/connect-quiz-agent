@@ -5,17 +5,47 @@ An instructor-authorized SmartBook browser-assistance project. Version 1 begins 
 ## Prerequisites
 
 - Node.js 22 or newer
+- Installed Google Chrome or Microsoft Edge
 - An instructor-authorized SmartBook practice or sandbox assignment
 - Manual access through the required learning portal
+- A paid Gemini API key for the bundled model policy
 
-## Setup
+## Install from source
 
 ```text
-npm install
+npm ci
 copy .env.example .env
 npm run typecheck
 npm test
 ```
+
+On macOS or Linux, use `cp .env.example .env`. On Windows PowerShell, use `npm.cmd` if the system execution policy blocks `npm.ps1`.
+
+Set `GEMINI_API_KEY` in `.env`. The default `MODEL_RELEASE_REPORT_PATH=bundled` loads the sanitized release policy shipped in `config/approved-release-report.json`; it contains aggregate evaluation results but no prompts, option text, course content, credentials, or per-question observations.
+
+## Private distribution
+
+Authorized collaborators should be granted access to the private GitHub repository and clone it into a dedicated working directory:
+
+```text
+git clone <private-repository-url>
+cd BrowserAuto
+npm ci
+copy .env.example .env
+npm.cmd run config:check
+```
+
+On macOS or Linux, use `cp .env.example .env` and `npm run config:check`. Each collaborator must provide their own paid API key, capture their own authorized browser session, and keep their `.env`, `.auth/`, artifacts, and datasets local.
+
+Maintainers can also create an installable private archive with `npm pack`. The compiled archive exposes the following commands after local installation:
+
+```text
+npx connect-quiz-agent auth
+npx connect-quiz-agent inspect
+npx connect-quiz-agent auto
+```
+
+Source checkouts use `npm run auth`, `npm run inspect`, and `npm run auto` (`npm.cmd` on affected Windows PowerShell installations).
 
 Keep `.env`, `.auth/`, logs, traces, screenshots, and storage-state files private. A Playwright storage-state file can contain active session credentials.
 
@@ -28,7 +58,7 @@ Keep `.env`, `.auth/`, logs, traces, screenshots, and storage-state files privat
 
 ## Manual session capture
 
-The controlled browser uses installed Chrome because the downloaded Playwright Firefox build is blocked on this machine. Authentication remains manual.
+The controlled browser uses installed Chrome or Edge. Authentication remains manual and is never delegated to the model.
 
 1. Optionally set `LOGIN_START_URL` in `.env` to your authorized learning portal.
 2. Run `npm run auth`.
@@ -86,7 +116,7 @@ The dated 2026-10-26 catalog evaluates free and paid Gemini 3.5 Flash-Lite, free
 
 Suggestion mode is interactive but does not select an answer, report confidence, or advance the assignment. It requires a complete passing 100-question release report; the report selects the highest-ranked eligible paid route and supplies the exact model IDs.
 
-Set `MODEL_RELEASE_REPORT_PATH` to that report and provide the paid API key or keys required by its selected route, then run:
+The distribution includes a sanitized approved report selected by `MODEL_RELEASE_REPORT_PATH=bundled`. To use a different passing report, set `MODEL_RELEASE_REPORT_PATH` to its local path and provide the paid API key or keys required by its selected route, then run:
 
 ```text
 npm run suggest
@@ -126,6 +156,8 @@ AUTO_MAX_QUESTIONS_PER_RUN=3
 AUTO_MAX_ACTIONS_PER_RUN=12
 ```
 
+`AUTO_MAX_QUESTIONS_PER_RUN` and `AUTO_MAX_ACTIONS_PER_RUN` accept any positive integer; there is no hard-coded 25-submission or 100-action ceiling. Configured finite limits remain mandatory and are shown before the run begins. Allow enough actions for every option selection, confidence click, and Next click expected during the run.
+
 Start it with:
 
 ```text
@@ -151,3 +183,5 @@ npm run inspect
 ```
 
 See the project plan, v1 development plan, and Phase 0 DOM reconnaissance documents in this folder.
+
+See [SECURITY.md](SECURITY.md), [USAGE_POLICY.md](USAGE_POLICY.md), and [RELEASE.md](RELEASE.md) before distributing or publishing the project.

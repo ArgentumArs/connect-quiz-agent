@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 import { captureLoginSession } from './browser/session-capture.js';
 import { runLiveInspection } from './browser/live-inspection.js';
 import { runLiveSuggestion } from './browser/live-suggestion.js';

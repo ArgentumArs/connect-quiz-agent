@@ -3,12 +3,38 @@
   "version": "0.1.0",
   "private": true,
   "description": "Instructor-authorized SmartBook quiz inspection and assistance agent.",
+  "license": "UNLICENSED",
   "type": "module",
+  "bin": {
+    "connect-quiz-agent": "dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "config/approved-release-report.json",
+    "evaluation/catalog/",
+    "evaluation/dataset.schema.json",
+    "evaluation/manifest.example.json",
+    "evaluation/prompts/",
+    ".env.example",
+    "CHANGELOG.md",
+    "README.md",
+    "RELEASE.md",
+    "SECURITY.md",
+    "USAGE_POLICY.md"
+  ],
+  "keywords": [
+    "playwright",
+    "browser-automation",
+    "quiz-assistance",
+    "smartbook"
+  ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "policy:bundle": "tsx scripts/create-public-policy.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -30,10 +56,11 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.129.0",
     "@google/genai": "^2.24.0",
+    "connect-quiz-agent": "file:.release-smoke/connect-quiz-agent-0.1.0.tgz",
     "dotenv": "^18.0.4",
     "openai": "^7.24.0",
     "playwright": "^1.63.0",
-    "zod": "^4.6.5"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
